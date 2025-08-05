@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SalesTracker Pro - Divulgador</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="screen active">
+        <div class="splash-content">
+            <div class="logo-container">
+                <i class="fas fa-route logo-icon"></i>
+                <h1 class="app-title">SalesTracker Pro</h1>
+                <p class="app-subtitle">Gerenciamento de Vendas em Campo</p>
+            </div>
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+                <p>Carregando...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Selection Screen -->
+    <div id="profile-selection" class="screen">
+        <div class="container">
+            <div class="header">
+                <i class="fas fa-route logo-icon"></i>
+                <h1>SalesTracker Pro</h1>
+                <p>Selecione seu perfil para continuar</p>
+            </div>
+            
+            <div class="profile-options">
+                <div class="profile-card" onclick="selectProfile('admin')">
+                    <div class="profile-icon">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <h3>Administrador</h3>
+                    <p>Gerencie sua equipe de vendas e monitore atividades em tempo real</p>
+                    <div class="profile-features">
+                        <span><i class="fas fa-users"></i> Gerenciar Vendedores</span>
+                        <span><i class="fas fa-map-marked-alt"></i> Monitoramento GPS</span>
+                        <span><i class="fas fa-chart-bar"></i> Relatórios</span>
+                    </div>
+                </div>
+                
+                <div class="profile-card" onclick="selectProfile('vendedor')">
+                    <div class="profile-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h3>Vendedor</h3>
+                    <p>Registre suas rotas, clientes e mantenha contato com sua equipe</p>
+                    <div class="profile-features">
+                        <span><i class="fas fa-route"></i> Controle de Rota</span>
+                        <span><i class="fas fa-user-plus"></i> Cadastro de Clientes</span>
+                        <span><i class="fas fa-comments"></i> Chat com Admin</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Setup Screen -->
+    <div id="admin-setup" class="screen">
+        <div class="container">
+            <div class="header">
+                <button class="back-btn" onclick="goBack()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1>Configuração da Empresa</h1>
+                <p>Configure os dados da sua empresa</p>
+            </div>
+            
+            <form class="setup-form" onsubmit="submitCompanySetup(event)">
+                <div class="form-group">
+                    <label for="company-name">Nome da Empresa</label>
+                    <input type="text" id="company-name" required placeholder="Digite o nome da empresa">
+                </div>
+                
+                <div class="form-group">
+                    <label for="company-cnpj">CNPJ</label>
+                    <input type="text" id="company-cnpj" required placeholder="00.000.000/0000-00">
+                </div>
+                
+                <div class="form-group">
+                    <label for="company-address">Endereço</label>
+                    <input type="text" id="company-address" required placeholder="Endereço completo">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="company-phone">Telefone</label>
+                        <input type="tel" id="company-phone" required placeholder="(11) 99999-9999">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="company-email">Email</label>
+                        <input type="email" id="company-email" required placeholder="contato@empresa.com">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="company-logo">Logo da Empresa</label>
+                    <div class="file-upload">
+                        <input type="file" id="company-logo" accept="image/*" onchange="previewLogo(event)">
+                        <div class="upload-area">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Clique para fazer upload do logo</p>
+                            <span>PNG, JPG até 2MB</span>
+                        </div>
+                        <div class="logo-preview" id="logo-preview"></div>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save"></i>
+                    Salvar Configurações
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="screen">
+        <div class="dashboard-header">
+            <div class="company-info">
+                <div class="company-logo">
+                    <i class="fas fa-building"></i>
+                </div>
+                <div>
+                    <h2 id="dashboard-company-name">Minha Empresa</h2>
+                    <p>Dashboard Administrativo</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-secondary" onclick="showScreen('vendedor-management')">
+                    <i class="fas fa-users"></i>
+                    Gerenciar Vendedores
+                </button>
+                <button class="btn-secondary" onclick="showReports()">
+                    <i class="fas fa-chart-bar"></i>
+                    Relatórios
+                </button>
+            </div>
+        </div>
+        
+        <div class="dashboard-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>5</h3>
+                        <p>Vendedores Ativos</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-route"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>3</h3>
+                        <p>Em Rota Agora</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>127</h3>
+                        <p>Visitas Hoje</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>89%</h3>
+                        <p>Eficiência</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="dashboard-grid">
+                <div class="map-container">
+                    <h3>Localização dos Vendedores</h3>
+                    <div id="admin-map" class="map"></div>
+                </div>
+                
+                <div class="vendedores-list">
+                    <h3>Vendedores Online</h3>
+                    <div class="vendedor-item active">
+                        <div class="vendedor-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="vendedor-info">
+                            <h4>João Silva</h4>
+                            <p>Em rota - Centro</p>
+                            <span class="status online">Online</span>
+                        </div>
+                        <button class="chat-btn" onclick="openChat('joao')">
+                            <i class="fas fa-comment"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="vendedor-item active">
+                        <div class="vendedor-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="vendedor-info">
+                            <h4>Maria Santos</h4>
+                            <p>Em rota - Vila Mariana</p>
+                            <span class="status online">Online</span>
+                        </div>
+                        <button class="chat-btn" onclick="openChat('maria')">
+                            <i class="fas fa-comment"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="vendedor-item">
+                        <div class="vendedor-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="vendedor-info">
+                            <h4>Pedro Costa</h4>
+                            <p>Offline</p>
+                            <span class="status offline">Offline</span>
+                        </div>
+                        <button class="chat-btn" onclick="openChat('pedro')">
+                            <i class="fas fa-comment"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vendedor Management -->
+    <div id="vendedor-management" class="screen">
+        <div class="container">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('admin-dashboard')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1>Gerenciar Vendedores</h1>
+                <button class="btn-primary" onclick="showScreen('add-vendedor')">
+                    <i class="fas fa-plus"></i>
+                    Adicionar Vendedor
+                </button>
+            </div>
+            
+            <div class="vendedores-grid">
+                <div class="vendedor-card">
+                    <div class="vendedor-header">
+                        <div class="vendedor-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="vendedor-details">
+                            <h3>João Silva</h3>
+                            <p>joao.silva@email.com</p>
+                            <span class="code">Código: JOA1234</span>
+                        </div>
+                        <div class="status-toggle">
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="vendedor-info">
+                        <div class="info-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Centro, Vila Mariana</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-phone"></i>
+                            <span>(11) 99999-1234</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-circle status-indicator online"></i>
+                            <span>Em Rota</span>
+                        </div>
+                    </div>
+                    <div class="vendedor-actions">
+                        <button class="btn-secondary" onclick="openChat('joao')">
+                            <i class="fas fa-comment"></i>
+                            Chat
+                        </button>
+                        <button class="btn-secondary" onclick="viewVendedorDetails('joao')">
+                            <i class="fas fa-eye"></i>
+                            Detalhes
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="vendedor-card">
+                    <div class="vendedor-header">
+                        <div class="vendedor-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="vendedor-details">
+                            <h3>Maria Santos</h3>
+                            <p>maria.santos@email.com</p>
+                            <span class="code">Código: MAR5678</span>
+                        </div>
+                        <div class="status-toggle">
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="vendedor-info">
+                        <div class="info-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Jardins, Paulista</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-phone"></i>
+                            <span>(11) 99999-5678</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-circle status-indicator online"></i>
+                            <span>Em Rota</span>
+                        </div>
+                    </div>
+                    <div class="vendedor-actions">
+                        <button class="btn-secondary" onclick="openChat('maria')">
+                            <i class="fas fa-comment"></i>
+                            Chat
+                        </button>
+                        <button class="btn-secondary" onclick="viewVendedorDetails('maria')">
+                            <i class="fas fa-eye"></i>
+                            Detalhes
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="vendedor-card">
+                    <div class="vendedor-header">
+                        <div class="vendedor-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="vendedor-details">
+                            <h3>Pedro Costa</h3>
+                            <p>pedro.costa@email.com</p>
+                            <span class="code">Código: PED9012</span>
+                        </div>
+                        <div class="status-toggle">
+                            <label class="switch">
+                                <input type="checkbox">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="vendedor-info">
+                        <div class="info-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Moema, Ibirapuera</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-phone"></i>
+                            <span>(11) 99999-9012</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-circle status-indicator offline"></i>
+                            <span>Inativo</span>
+                        </div>
+                    </div>
+                    <div class="vendedor-actions">
+                        <button class="btn-secondary" onclick="openChat('pedro')">
+                            <i class="fas fa-comment"></i>
+                            Chat
+                        </button>
+                        <button class="btn-secondary" onclick="viewVendedorDetails('pedro')">
+                            <i class="fas fa-eye"></i>
+                            Detalhes
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Vendedor -->
+    <div id="add-vendedor" class="screen">
+        <div class="container">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('vendedor-management')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1>Adicionar Vendedor</h1>
+                <p>Cadastre um novo vendedor na sua equipe</p>
+            </div>
+            
+            <form class="vendedor-form" onsubmit="submitVendedor(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="vendedor-name">Nome Completo</label>
+                        <input type="text" id="vendedor-name" required placeholder="Digite o nome completo">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="vendedor-cpf">CPF</label>
+                        <input type="text" id="vendedor-cpf" required placeholder="000.000.000-00">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="vendedor-phone">Telefone</label>
+                        <input type="tel" id="vendedor-phone" required placeholder="(11) 99999-9999">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="vendedor-email">Email</label>
+                        <input type="email" id="vendedor-email" required placeholder="vendedor@email.com">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="vendedor-region">Região de Atuação</label>
+                    <input type="text" id="vendedor-region" required placeholder="Ex: Centro, Vila Mariana, Jardins">
+                    <small>Separe os bairros por vírgula</small>
+                </div>
+                
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-user-plus"></i>
+                    Cadastrar Vendedor
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Vendedor Login -->
+    <div id="vendedor-login" class="screen">
+        <div class="container">
+            <div class="header">
+                <button class="back-btn" onclick="goBack()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1>Login do Vendedor</h1>
+                <p>Digite seu código de acesso para continuar</p>
+            </div>
+            
+            <form class="login-form" onsubmit="submitVendedorLogin(event)">
+                <div class="form-group">
+                    <label for="access-code">Código de Acesso</label>
+                    <input type="text" id="access-code" required placeholder="Digite seu código" maxlength="10">
+                    <small>Código fornecido pelo seu administrador</small>
+                </div>
+                
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Entrar
+                </button>
+                
+                <div class="login-help">
+                    <p>Não tem um código de acesso?</p>
+                    <p>Entre em contato com seu administrador</p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Vendedor Main -->
+    <div id="vendedor-main" class="screen">
+        <div class="vendedor-header">
+            <div class="company-info">
+                <div class="company-logo">
+                    <i class="fas fa-building"></i>
+                </div>
+                <div>
+                    <h2 id="vendedor-company-name">Minha Empresa</h2>
+                    <p>Bem-vindo, <span id="vendedor-name">João Silva</span></p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-secondary" onclick="openChat('admin')">
+                    <i class="fas fa-comment"></i>
+                    Chat
+                </button>
+                <div class="route-status" id="route-status">
+                    <i class="fas fa-circle"></i>
+                    <span>Inativo</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="vendedor-content">
+            <div class="map-container">
+                <div id="vendedor-map" class="map"></div>
+                <div class="map-overlay">
+                    <div class="route-info" id="route-info">
+                        <div class="info-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Tempo: <span id="route-time">00:00:00</span></span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-route"></i>
+                            <span>Distância: <span id="route-distance">0 km</span></span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Visitas: <span id="route-visits">0</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button id="start-route-btn" class="btn-primary" onclick="startRoute()">
+                    <i class="fas fa-play"></i>
+                    Iniciar Rota
+                </button>
+                
+                <button id="end-route-btn" class="btn-secondary" onclick="endRoute()" disabled>
+                    <i class="fas fa-stop"></i>
+                    Finalizar Rota
+                </button>
+                
+                <button id="register-client-btn" class="btn-primary" onclick="showScreen('register-client')" disabled>
+                    <i class="fas fa-user-plus"></i>
+                    Registrar Cliente
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Client -->
+    <div id="register-client" class="screen">
+        <div class="container">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('vendedor-main')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1>Registrar Cliente</h1>
+                <p>Cadastre informações sobre a visita</p>
+            </div>
+            
+            <form class="client-form" onsubmit="submitClient(event)">
+                <div class="form-group">
+                    <label for="client-name">Nome do Cliente/Estabelecimento</label>
+                    <input type="text" id="client-name" required placeholder="Digite o nome">
+                </div>
+                
+                <div class="form-group">
+                    <label for="client-type">Tipo de Estabelecimento</label>
+                    <select id="client-type" required>
+                        <option value="">Selecione o tipo</option>
+                        <option value="padaria">Padaria</option>
+                        <option value="loja-roupas">Loja de Roupas</option>
+                        <option value="farmacia">Farmácia</option>
+                        <option value="supermercado">Supermercado</option>
+                        <option value="restaurante">Restaurante</option>
+                        <option value="escritorio">Escritório</option>
+                        <option value="outros">Outros</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="visit-notes">Observações da Visita</label>
+                    <textarea id="visit-notes" rows="4" placeholder="Descreva detalhes importantes da visita..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="visit-result">Resultado da Visita</label>
+                    <select id="visit-result" required>
+                        <option value="">Selecione o resultado</option>
+                        <option value="venda">Venda Realizada</option>
+                        <option value="nao-venda">Não Houve Venda</option>
+                        <option value="follow-up">Follow-up Necessário</option>
+                        <option value="nao-interessado">Não Interessado</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Foto do Estabelecimento (Opcional)</label>
+                    <div class="photo-capture">
+                        <button type="button" class="btn-secondary" onclick="capturePhoto()">
+                            <i class="fas fa-camera"></i>
+                            Tirar Foto
+                        </button>
+                        <div class="photo-preview" id="photo-preview"></div>
+                    </div>
+                </div>
+                
+                <div class="location-info">
+                    <h4><i class="fas fa-map-marker-alt"></i> Localização Atual</h4>
+                    <p id="current-location">Obtendo localização...</p>
+                </div>
+                
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save"></i>
+                    Salvar Cliente
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Chat Screen -->
+    <div id="chat-screen" class="screen">
+        <div class="chat-header">
+            <button class="back-btn" onclick="closeChat()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="chat-user-info">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div>
+                    <h3 id="chat-user-name">Usuário</h3>
+                    <p id="chat-user-status">Online</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-messages" id="chat-messages">
+            <!-- Messages will be dynamically added here -->
+        </div>
+        
+        <div class="chat-input">
+            <input type="text" id="message-input" placeholder="Digite sua mensagem..." onkeypress="handleMessageKeyPress(event)">
+            <button onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-check-circle success-icon"></i>
+                <h3 id="modal-title">Sucesso!</h3>
+            </div>
+            <div class="modal-body">
+                <p id="modal-message">Operação realizada com sucesso!</p>
+                <div id="modal-extra-info"></div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-primary" onclick="closeModal()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="data/mock-data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/simulator.js"></script>
+</body>
+</html>
+
